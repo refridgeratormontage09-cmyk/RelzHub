@@ -1,0 +1,270 @@
+-- RelzHub Mobile - Delta Executor Compatible
+-- Simplified for mobile + all executors
+
+_G.RelzHub = true
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Simple Mobile-Friendly GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RelzHubMobile"
+ScreenGui.Parent = PlayerGui
+ScreenGui.ResetOnSpawn = false
+
+-- Main Frame (Mobile Optimized)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0.9, 0, 0.85, 0)
+MainFrame.Position = UDim2.new(0.05, 0, 0.075, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 12)
+Corner.Parent = MainFrame
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 60)
+Title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+Title.BorderSizePixel = 0
+Title.Text = "🔥 RelzHub Mobile"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 12)
+TitleCorner.Parent = Title
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 50, 0, 50)
+CloseBtn.Position = UDim2.new(1, -60, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextScaled = true
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Parent = Title
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 25)
+CloseCorner.Parent = CloseBtn
+
+-- Scroll Frame
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1, -20, 1, -80)
+Scroll.Position = UDim2.new(0, 10, 0, 70)
+Scroll.BackgroundTransparency = 1
+Scroll.BorderSizePixel = 0
+Scroll.ScrollBarThickness = 6
+Scroll.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100)
+Scroll.Parent = MainFrame
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 10)
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = Scroll
+
+-- FUNCTIONS
+local function CreateButton(text, callback)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, -20, 0, 65)
+    Btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    Btn.BorderSizePixel = 0
+    Btn.Text = text
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Btn.TextScaled = true
+    Btn.Font = Enum.Font.Gotham
+    Btn.Parent = Scroll
+    
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 10)
+    BtnCorner.Parent = Btn
+    
+    Btn.MouseButton1Click:Connect(callback)
+    Btn.TouchTap:Connect(callback) -- Mobile support
+    
+    Btn.MouseEnter:Connect(function()
+        Btn.BackgroundColor3 = Color3.fromRGB(65, 65, 65)
+    end)
+    Btn.MouseLeave:Connect(function()
+        Btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    end)
+    
+    Scroll.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y)
+end
+
+local function CreateToggle(text, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -20, 0, 65)
+    Frame.BackgroundTransparency = 1
+    Frame.Parent = Scroll
+    
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -70, 1, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.TextScaled = true
+    Label.Font = Enum.Font.Gotham
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+    
+    local Toggle = Instance.new("TextButton")
+    Toggle.Size = UDim2.new(0, 50, 0, 30)
+    Toggle.Position = UDim2.new(1, -60, 0.5, -15)
+    Toggle.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    Toggle.Text = ""
+    Toggle.BorderSizePixel = 0
+    Toggle.Parent = Frame
+    
+    local TCorner = Instance.new("UICorner")
+    TCorner.CornerRadius = UDim.new(0, 15)
+    TCorner.Parent = Toggle
+    
+    local state = false
+    local function toggle()
+        state = not state
+        Toggle.BackgroundColor3 = state and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+        callback(state)
+    end
+    
+    Toggle.MouseButton1Click:Connect(toggle)
+    Toggle.TouchTap:Connect(toggle)
+    
+    Scroll.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y)
+end
+
+-- ACTUAL FEATURES
+CreateButton("🚀 FLING", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        local hrp = char.HumanoidRootPart
+        hrp.Velocity = Vector3.new(0, math.huge, 0)
+        hrp.RotVelocity = Vector3.new(math.huge, math.huge, math.huge)
+        game.StarterGui:SetCore("SendNotification", {Title="RelzHub", Text="Flung!", Duration=2})
+    end
+end)
+
+CreateButton("🛑 UNFLING", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        local hrp = char.HumanoidRootPart
+        hrp.Velocity = Vector3.new(0, 0, 0)
+        hrp.RotVelocity = Vector3.new(0, 0, 0)
+        game.StarterGui:SetCore("SendNotification", {Title="RelzHub", Text="Unflung!", Duration=2})
+    end
+end)
+
+CreateButton("⚡ SPEED 100", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.WalkSpeed = 100
+        game.StarterGui:SetCore("SendNotification", {Title="RelzHub", Text="Speed 100!", Duration=2})
+    end
+end)
+
+CreateButton("🦘 JUMP 100", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.JumpPower = 100
+        game.StarterGui:SetCore("SendNotification", {Title="RelzHub", Text="Jump 100!", Duration=2})
+    end
+end)
+
+CreateButton("🔄 REJOIN", function()
+    TeleportService:Teleport(game.PlaceId, LocalPlayer)
+end)
+
+CreateToggle("💡 FULLBRIGHT", function(state)
+    if state then
+        Lighting.Brightness = 3
+        Lighting.ClockTime = 14
+        Lighting.FogEnd = 9e9
+        Lighting.GlobalShadows = false
+    else
+        Lighting.Brightness = 1
+        Lighting.ClockTime = 12
+        Lighting.FogEnd = 100000
+        Lighting.GlobalShadows = true
+    end
+end)
+
+CreateButton("🗑️ REMOVE GUIS", function()
+    for _, gui in pairs(PlayerGui:GetChildren()) do
+        if gui:IsA("ScreenGui") and gui.Name ~= "RelzHubMobile" then
+            pcall(function() gui:Destroy() end)
+        end
+    end
+    game.StarterGui:SetCore("SendNotification", {Title="RelzHub", Text="GUIs Removed!", Duration=2})
+end)
+
+CreateButton("🎮 FLY (Hold)", function()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(4000, 4000, 4000)
+        bv.Velocity = Vector3.new(0, 50, 0)
+        bv.Parent = char.HumanoidRootPart
+        
+        spawn(function()
+            wait(0.5)
+            bv:Destroy()
+        end)
+    end
+end)
+
+-- Update Canvas Size
+Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    Scroll.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y + 20)
+end)
+
+-- Close Button
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+CloseBtn.TouchTap:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Mobile Drag (Simplified)
+local dragging = false
+Title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+    end
+end)
+
+Title.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if dragging then
+        local mouse = LocalPlayer:GetMouse()
+        MainFrame.Position = UDim2.new(0, mouse.X - 200, 0, mouse.Y - 100)
+    end
+end)
+
+-- Notifications
+game.StarterGui:SetCore("SendNotification", {
+    Title = "RelzHub Mobile";
+    Text = "Loaded! Tap buttons to use 🔥";
+    Duration = 4;
+})
+
+print("RelzHub Mobile loaded for Delta Executor!")
